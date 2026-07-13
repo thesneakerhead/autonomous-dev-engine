@@ -1,0 +1,26 @@
+# Per-project runtime config. Copy to config.yaml and edit.
+# Project metadata (name/repo) also lives in the store via `add-project`; this file
+# holds the RUNTIME bits: which agent to run, how to verify, and safety caps.
+
+projects:
+  demo:
+    name: Demo App
+    repo_path: /absolute/path/to/your/repo
+    base: main                     # base branch — builds branch off it, never merge into it here
+
+    # The coding agent. The rendered prompt is appended as the final argv (or piped
+    # on stdin if stdin_prompt: true). It must edit files in the worktree cwd.
+    #   real examples:
+    #     agent_cmd: ["claude", "-p", "--dangerously-skip-permissions"]
+    #     agent_cmd: ["aider", "--yes", "--message"]
+    agent_cmd: ["demo"]            # built-in stub: makes a tiny verifiable change (no LLM needed)
+    stdin_prompt: false
+    timeout: 1800                  # seconds per build
+
+    # Ran in the worktree after the agent; non-zero => build discarded, nothing proposed.
+    verify_cmd: ["python", "-c", "import ast,glob;[ast.parse(open(f).read()) for f in glob.glob('**/*.py',recursive=True)]"]
+
+    pending_cap: 6                 # stop proposing when this many await review (reviewer is the bottleneck)
+
+# Notifiers are read from the environment (all optional, silent if unset):
+#   SLACK_WEBHOOK_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID

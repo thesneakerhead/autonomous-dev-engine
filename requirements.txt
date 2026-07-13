@@ -1,0 +1,4 @@
+pyyaml>=6.0
+# hub only (optional): the engine/CLI run with the stdlib alone
+fastapi>=0.110
+uvicorn[standard]>=0.29
